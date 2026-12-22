@@ -7,8 +7,11 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['Archivo', 'system-ui', 'sans-serif'],
-        serif: ['"Instrument Serif"', 'serif'],
+        sans: ['Geist', 'system-ui', 'sans-serif'],
+        // "serif" se mantiene como nombre de la fuente de titulares (ya no es serif).
+        serif: ['"Bricolage Grotesque"', 'Geist', 'sans-serif'],
+        display: ['"Bricolage Grotesque"', 'Geist', 'sans-serif'],
+        mono: ['"Geist Mono"', 'ui-monospace', 'monospace'],
       },
       colors: { paper: v('paper'), ink: v('ink'), mute: v('mute'), accent: v('accent'), accent2: v('accent2') },
     },

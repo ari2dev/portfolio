@@ -2,41 +2,41 @@ import { motion } from 'framer-motion'
 
 const ease = [0.16, 1, 0.3, 1]
 
-export default function Section({ id, title, index, note, children }) {
+// Cabecera común: línea que se dibuja y título que entra letra a letra desde su máscara.
+export default function Section({ id, title, children }) {
   return (
-    <section id={id} className="max-w-[1280px] mx-auto px-6 py-20 sm:py-28">
-      <div className="relative border-t border-ink/10 pt-8 mb-14">
-        {index && (
-          <span aria-hidden="true"
-            className="absolute right-0 -top-4 display text-[3.25rem] sm:text-[5.5rem] leading-none text-accent/[0.07] tabular-nums select-none pointer-events-none">
-            {index}
-          </span>
-        )}
-        {/* La regla coral se dibuja de izquierda a derecha al entrar */}
-        <motion.span aria-hidden="true"
-          initial={{ scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={{ once: true, margin: '-100px' }}
-          transition={{ duration: 1.1, ease }}
-          className="absolute top-0 inset-x-0 h-px bg-accent origin-left" />
-        <div className="overflow-hidden">
-          <motion.div
-            initial={{ y: '105%' }} whileInView={{ y: 0 }} viewport={{ once: true, margin: '-100px' }}
-            transition={{ duration: 1, ease }}
-            className="flex items-end gap-4"
-          >
-            {index && <span className="text-accent text-sm font-semibold pb-2 tabular-nums">{index}</span>}
-            <h2 className="text-4xl sm:text-6xl font-semibold tracking-tight">{title}</h2>
-          </motion.div>
+    <section id={id} className="relative scroll-mt-16">
+      <div className="max-w-[1280px] mx-auto px-6 py-14 sm:py-24">
+        <div className="relative mb-8 sm:mb-14">
+          <motion.span aria-hidden="true"
+            initial={{ scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={{ once: true, margin: '-80px' }}
+            transition={{ duration: 1.1, ease }}
+            className="block h-px w-full bg-ink/80 origin-left" />
+          <div className="mt-6 grid lg:grid-cols-12 gap-6 items-end">
+            <div className="lg:col-span-12">
+              <motion.h2 aria-label={title}
+                initial="hidden" whileInView="show" viewport={{ once: true, margin: '-80px' }}
+                transition={{ staggerChildren: 0.03 }}
+                className="font-display text-5xl sm:text-7xl lg:text-8xl leading-[0.92]">
+                {title.split(' ').map((word, w) => (
+                  <span key={w} aria-hidden="true" className="inline-block whitespace-nowrap mr-[0.2em] last:mr-0">
+                    {[...word].map((ch, i) => (
+                      <span key={i} className="inline-block overflow-hidden align-bottom pb-[0.06em]">
+                        <motion.span className="inline-block origin-bottom-left"
+                          variants={{ hidden: { y: '110%', rotate: 8 }, show: { y: 0, rotate: 0, transition: { duration: 0.9, ease } } }}>
+                          {ch}
+                        </motion.span>
+                      </span>
+                    ))}
+                  </span>
+                ))}
+                <span aria-hidden="true" className="text-accent">.</span>
+              </motion.h2>
+            </div>
+          </div>
         </div>
-        {note && (
-          <motion.p
-            initial={{ opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-100px' }} transition={{ duration: 0.8, delay: 0.2, ease }}
-            className="mt-4 max-w-xl text-mute leading-relaxed">
-            {note}
-          </motion.p>
-        )}
+        {children}
       </div>
-      {children}
     </section>
   )
 }

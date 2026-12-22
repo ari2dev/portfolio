@@ -1,10 +1,10 @@
 import { useRef } from 'react'
-import { useReducedMotion } from 'framer-motion'
 import useIsTouch from '../hooks/useIsTouch'
+import { useCalm } from '../hooks/useUI'
 
 export default function TiltCard({ children, className }) {
   const touch = useIsTouch()
-  const reduce = useReducedMotion()
+  const reduce = useCalm()
   const ref = useRef(null)
   const px = useRef(0)
   const py = useRef(0)

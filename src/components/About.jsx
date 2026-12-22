@@ -1,136 +1,70 @@
-import { useEffect, useRef, useState } from 'react'
-import { animate, motion, useInView, useReducedMotion } from 'framer-motion'
-import { Database, Monitor, Users } from 'lucide-react'
-import Section from './Section'
-import CodeWindow from './CodeWindow'
-import TiltCard from './TiltCard'
-import TechIcon from './TechIcon'
-import { techKey } from '../data/tech'
-import useIsTouch from '../hooks/useIsTouch'
-import { profile, skills, stats, principles } from '../data/content'
-
-const ICONS = { Database, Monitor, Users }
+import { useRef } from 'react'
+import { motion, useScroll, useTransform } from 'framer-motion'
+import useLang from '../hooks/useLang'
+import { profile } from '../data/content'
+import photo from '../assets/retrato_estudio.webp'
+import { useCalm } from '../hooks/useUI'
+import RoundButton from './RoundButton'
 
 const ease = [0.16, 1, 0.3, 1]
 
-const LEVEL = { 'Advanced / Core': 1, 'Advanced': 0.88, 'Solid': 0.78, 'Intermediate': 0.66 }
-
-function Words({ text }) {
-  const reduce = useReducedMotion()
-  const touch = useIsTouch()
-  if (reduce) return <>{text}</>
-  return text.split(' ').map((w, i) => (
-    <motion.span key={i} className="inline-block whitespace-pre"
-      initial={touch ? { opacity: 0 } : { opacity: 0, y: 8, filter: 'blur(6px)' }}
-      whileInView={touch ? { opacity: 1 } : { opacity: 1, y: 0, filter: 'blur(0px)' }}
-      viewport={{ once: true }} transition={{ duration: 0.5, delay: i * 0.015, ease }}>
-      {w + ' '}
-    </motion.span>
-  ))
-}
-
-function Counter({ to, suffix }) {
-  const ref = useRef(null)
-  const inView = useInView(ref, { once: true, margin: '-60px' })
-  const reduce = useReducedMotion()
-  const [n, setN] = useState(0)
-
-  useEffect(() => {
-    if (!inView) return
-    const controls = animate(0, to, {
-      duration: reduce ? 0 : 1.4,
-      ease,
-      onUpdate: (v) => setN(Math.round(v)),
-    })
-    return () => controls.stop()
-  }, [inView, to, reduce])
-
-  return <span ref={ref} className="tabular-nums">{n}{suffix}</span>
-}
-
+// Declaración: frase enorme que sube palabra a palabra, texto breve y tu
+// retrato de estudio, que entra subiendo y se desplaza con el scroll.
+// El botón redondo magnético del CV flota sobre su esquina.
 export default function About() {
-  const reduce = useReducedMotion()
-  const touch = useIsTouch()
+  const { t } = useLang()
+  const calm = useCalm()
+  const ref = useRef(null)
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] })
+  const imgY = useTransform(scrollYProgress, [0, 1], ['-8%', '8%'])
+  const btnY = useTransform(scrollYProgress, [0, 1], [60, -60])
+  const words = t.ui.aboutLead.split(' ')
 
   return (
-    <Section id="about" title="About me" index="01"
-      note="Logic-first thinking, from database schemas to the interfaces on top of them.">
-      <div className="grid lg:grid-cols-2 gap-10 items-start">
-        <div>
-          <p className="text-base sm:text-lg text-ink/80 leading-relaxed max-w-prose">
-            <Words text={profile.about} />
-          </p>
+    <section ref={ref} id="about" className="relative scroll-mt-16 bg-paper">
+      <div className="max-w-[1280px] mx-auto px-6 py-16 sm:py-28">
 
-          <CodeWindow />
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {skills.map((s, i) => {
-            const Icon = ICONS[s.icon]
-            const brand = techKey(s.name)
-            const fill = LEVEL[s.level]
-            return (
-              <motion.div key={s.name} data-cursor
-                initial={reduce ? false : { opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }} transition={{ delay: i * 0.05 }}
-                whileHover={{ y: -3 }} whileTap={{ scale: 0.98 }}
-                className="group glass relative overflow-hidden p-4 flex items-center gap-3.5 transition-colors duration-300 hover:border-accent/60">
-                <span aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-6 -top-10 h-20 rounded-full bg-accent/25 blur-2xl opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-                <motion.span
-                  animate={touch || reduce ? undefined : { y: [0, -4, 0] }}
-                  transition={{ duration: 3, repeat: Infinity, delay: i * 0.4, ease: 'easeInOut' }}
-                  className="relative shrink-0 grid place-items-center w-11 h-11 rounded-lg bg-ink/[0.05] border border-ink/10 group-hover:border-accent/40 transition-colors text-accent">
-                  {brand
-                    ? <TechIcon name={brand} size={20} />
-                    : Icon && <Icon size={20} />}
-                </motion.span>
-                <div className="relative min-w-0 flex-1">
-                  <span className="block text-sm font-medium leading-tight">{s.name}</span>
-                  <span className="block mt-0.5 text-[10px] uppercase tracking-[0.14em] text-mute">{s.level}</span>
-                  {fill !== undefined && (
-                    <div className="mt-2 h-[3px] w-full rounded-full bg-ink/10 overflow-hidden">
-                      <motion.div
-                        initial={reduce ? false : { scaleX: 0 }} whileInView={{ scaleX: fill }}
-                        viewport={{ once: true }} transition={{ duration: 1, delay: 0.25 + i * 0.05, ease }}
-                        className="h-full origin-left rounded-full bg-gradient-to-r from-accent to-accent2" />
-                    </div>
-                  )}
-                </div>
-              </motion.div>
-            )
-          })}
-        </div>
-      </div>
-
-      <div className="mt-16 border-y border-ink/10 py-10 grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
-        {stats.map((s) => (
-          <div key={s.label}>
-            <div className="display text-4xl sm:text-5xl text-ink">
-              <Counter to={s.value} suffix={s.suffix} />
-            </div>
-            <div className="mt-2 text-[10px] sm:text-xs uppercase tracking-[0.12em] sm:tracking-[0.2em] text-mute">{s.label}</div>
-          </div>
-        ))}
-      </div>
-
-      <div className="mt-16">
-        <h3 className="text-sm uppercase tracking-[0.3em] text-mute mb-6">How I work</h3>
-        <div className="grid md:grid-cols-3 gap-6">
-          {principles.map((p, i) => (
-            <motion.div key={p.title}
-              initial={reduce ? false : { opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-60px' }} transition={{ duration: 0.7, delay: i * 0.12, ease }}
-              whileTap={{ scale: 0.98 }}>
-              <TiltCard className="glass h-full p-6 transition-colors duration-300 hover:border-accent/50">
-                <span className="text-accent font-mono text-sm tabular-nums">0{i + 1}</span>
-                <h4 className="mt-3 text-lg font-semibold">{p.title}</h4>
-                <p className="mt-2 text-sm text-ink/75 leading-relaxed">{p.text}</p>
-              </TiltCard>
+        <div className="grid lg:grid-cols-12 gap-14 lg:gap-16 items-center">
+          {/* Retrato: en móvil va después del texto */}
+          <div className="relative order-2 lg:order-1 lg:col-span-5 max-w-[300px] sm:max-w-[400px] w-full mx-auto lg:mx-0 mb-10 lg:mb-0">
+            <motion.figure
+              initial={calm ? false : { opacity: 0, y: 50, scale: 0.94 }}
+              whileInView={{ opacity: 1, y: 0, scale: 1 }}
+              viewport={{ once: true, amount: 0.2 }} transition={{ duration: 1.1, ease }}
+              className="relative aspect-[4/5] overflow-hidden rounded-[28px] bg-ink/5">
+              <motion.img src={photo} alt={profile.name} loading="lazy" style={calm ? undefined : { y: imgY }}
+                className="absolute inset-0 w-full h-[116%] -top-[8%] object-cover object-top" />
+              <figcaption className="absolute left-4 bottom-4 rounded-full bg-paper/85 backdrop-blur px-3 py-1.5 text-xs font-medium">
+                {profile.name}
+              </figcaption>
+            </motion.figure>
+            <motion.div style={calm ? undefined : { y: btnY }} className="absolute -right-4 sm:-right-10 -bottom-10 z-10">
+              <RoundButton href={profile.cv} download size="w-32 h-32 sm:w-36 sm:h-36">{t.ui.downloadCv}</RoundButton>
             </motion.div>
-          ))}
+          </div>
+
+          {/* Texto */}
+          <div className="order-1 lg:order-2 lg:col-span-7">
+            <motion.h2 initial="hidden" whileInView="show" viewport={{ once: true, margin: '-100px' }}
+              transition={{ staggerChildren: 0.06 }}
+              className="font-display text-[clamp(2.4rem,5.2vw,5.5rem)] leading-[0.98]">
+              {words.map((w, i) => (
+                <span key={i} className="inline-block overflow-hidden align-bottom mr-[0.22em] pb-[0.06em]">
+                  <motion.span className="inline-block"
+                    variants={calm ? undefined : { hidden: { y: '110%' }, show: { y: 0, transition: { duration: 1, ease } } }}>
+                    {w}
+                  </motion.span>
+                </span>
+              ))}
+            </motion.h2>
+            <motion.p initial={calm ? false : { opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: '-100px' }} transition={{ duration: 1, delay: 0.4, ease }}
+              className="mt-8 max-w-xl text-base sm:text-lg leading-relaxed text-mute">
+              {t.about}
+            </motion.p>
+          </div>
         </div>
       </div>
-    </Section>
+    </section>
   )
 }

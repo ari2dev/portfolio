@@ -1,42 +1,53 @@
 import { motion } from 'framer-motion'
-import { Briefcase, Code2, Users, Microscope } from 'lucide-react'
+import { Briefcase, Code2, Users } from 'lucide-react'
 import Section from './Section'
-import { journey } from '../data/content'
+import useLang from '../hooks/useLang'
+import { useCalm } from '../hooks/useUI'
 
 const ease = [0.16, 1, 0.3, 1]
+const ICONS = { Briefcase, Code2, Users }
 
-const ICONS = { Briefcase, Code2, Users, Microscope }
+function Column({ title, items, offset }) {
+  const calm = useCalm()
+  return (
+    <div>
+      <h3 className="eyebrow flex items-center justify-between mb-4">
+        {title}<span className="tabular-nums">{String(items.length).padStart(2, '0')}</span>
+      </h3>
+      <ul className="space-y-4">
+        {items.map((j, i) => {
+          const Icon = ICONS[j.icon]
+          return (
+            <motion.li key={j.title}
+              initial={calm ? false : { opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: '-60px' }} transition={{ duration: 0.7, delay: (offset + i) * 0.08, ease }}
+              className="spot group card card-hover relative pl-20">
+              <span className="absolute left-6 top-6 grid place-items-center w-10 h-10 rounded-xl bg-ink/[0.04] text-mute transition-colors duration-300 group-hover:bg-ink group-hover:text-paper">
+                {Icon && <Icon size={16} />}
+              </span>
+              <p className="eyebrow tabular-nums">{j.period}</p>
+              <h4 className="mt-1.5 font-display text-xl leading-snug">{j.title}</h4>
+              <p className="text-sm text-mute">{j.place}</p>
+              <p className="mt-3 text-sm text-ink/75 leading-relaxed">{j.desc}</p>
+            </motion.li>
+          )
+        })}
+      </ul>
+    </div>
+  )
+}
 
 export default function Journey() {
+  const { t } = useLang()
+  const s = t.ui.sections.journey
+  const work = t.journey.filter((j) => j.type === 'work')
+  const education = t.journey.filter((j) => j.type === 'education')
+
   return (
-    <Section id="journey" title="Journey" index="03"
-      note="From science to software — a short history of solving problems for a living.">
-      <div className="relative">
-        <span aria-hidden="true" className="absolute left-5 top-3 bottom-3 w-px bg-ink/10" />
-        <ul className="space-y-6">
-          {journey.map((j, i) => {
-            const Icon = ICONS[j.icon]
-            return (
-              <motion.li key={j.title}
-                initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-60px' }} transition={{ duration: 0.7, delay: i * 0.1, ease }}
-                className="group relative pl-16">
-                <span className="absolute left-0 top-2 grid place-items-center w-10 h-10 rounded-full bg-paper border border-ink/10 text-mute group-hover:text-accent group-hover:border-accent/50 transition-colors">
-                  {Icon && <Icon size={18} />}
-                </span>
-                <motion.div whileHover={{ x: 6 }} whileTap={{ scale: 0.99 }} transition={{ type: 'spring', stiffness: 300, damping: 24 }}
-                  className="glass p-5 group-hover:border-accent/40 transition-colors">
-                  <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                    <h3 className="font-semibold leading-snug">{j.title}</h3>
-                    <span className="text-xs font-mono text-accent tabular-nums">{j.period}</span>
-                  </div>
-                  <p className="text-sm text-mute mt-0.5">{j.place}</p>
-                  <p className="text-sm text-ink/75 mt-2 leading-relaxed">{j.desc}</p>
-                </motion.div>
-              </motion.li>
-            )
-          })}
-        </ul>
+    <Section id="journey" title={s.title}>
+      <div className="grid md:grid-cols-2 gap-10 md:gap-14">
+        <Column title={t.ui.journeyCols.work} items={work} offset={0} />
+        <Column title={t.ui.journeyCols.education} items={education} offset={1} />
       </div>
     </Section>
   )

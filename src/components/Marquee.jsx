@@ -30,7 +30,7 @@ export default function Marquee({ items, base = -1.4 }) {
 
   return (
     <div aria-hidden="true" className="relative z-10 overflow-hidden py-10 -my-6">
-      <div className="-rotate-[1.5deg] bg-accent text-paper border-y border-ink/10 py-4">
+      <div className="-rotate-[1.5deg] bg-ink text-paper py-4">
         <motion.div style={{ x }} className="flex w-max whitespace-nowrap">
           {[0, 1].map((k) => (
             <div key={k} className="flex shrink-0 items-center">
@@ -40,7 +40,7 @@ export default function Marquee({ items, base = -1.4 }) {
                   <span key={i} className="flex items-center">
                     {key && <TechIcon name={key} size={26} className="mr-3 opacity-90" />}
                     <span className="display text-4xl sm:text-6xl px-6">{t}</span>
-                    <span className="text-paper/60 text-2xl">✦</span>
+                    <span className="text-accent text-2xl">✦</span>
                   </span>
                 )
               })}

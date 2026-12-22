@@ -2,36 +2,64 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Tokens de color. Formato "R G B" para poder usar opacidad: bg-ink/10 */
-:root, [data-theme='dark'] {
-  color-scheme: dark;
-  --paper: 0 0 0; --ink: 246 242 248; --mute: 163 155 175;
-  --accent: 255 77 109; --accent2: 255 176 77; --rim: 255 205 215;
-  --blob: 0.22; --grain: 0.07;
-}
-[data-theme='light'] {
+/* Tokens de color. Formato "R G B" para poder usar opacidad: bg-ink/10
+   Fondo sólido: blanco puro (#FFFFFF) o negro puro (#000000). Blanco por defecto. */
+:root, [data-theme='light'] {
   color-scheme: light;
-  --paper: 255 255 255; --ink: 24 18 30; --mute: 104 96 115;
-  --accent: 225 29 99; --accent2: 255 138 31; --rim: 225 29 99;
-  --blob: 0.3; --grain: 0.05;
+  --paper: 255 255 255; --ink: 10 10 10; --mute: 107 107 107;
+  --accent: 225 29 99; --accent2: 230 120 20; --rim: 225 29 99;
+}
+[data-theme='dark'] {
+  color-scheme: dark;
+  --paper: 0 0 0; --ink: 255 255 255; --mute: 168 168 168;
+  --accent: 255 77 109; --accent2: 255 176 77; --rim: 255 205 215;
 }
 
 html { scroll-behavior: smooth; }
-body { @apply bg-paper text-ink font-sans antialiased; transition: background-color .4s, color .4s; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { @apply bg-paper text-ink font-sans antialiased; }
+.font-serif, .font-display { font-weight: 600; font-variation-settings: 'wdth' 90, 'opsz' 96; letter-spacing: -0.03em; }
 ::selection { background: rgb(var(--accent)); color: #fff; }
 :focus-visible { outline: 2px solid rgb(var(--accent)); outline-offset: 3px; }
-@media (pointer: fine) { body, a, button, input, textarea { cursor: none; } }
-
-/* Grano de película por encima de todo menos del cursor (más suave en táctil) */
-body::after {
-  content: ''; position: fixed; inset: 0; z-index: 90; pointer-events: none; opacity: var(--grain);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-@media (pointer: coarse) { body::after { opacity: calc(var(--grain) * 0.35); } }
 
 @layer components {
+  /* Sistema común: mismas tarjetas, botones y etiquetas en toda la web */
+  .card { @apply rounded-2xl border border-ink/10 bg-paper p-6 sm:p-7 transition-[transform,border-color,box-shadow] duration-300 ease-out; }
+  .card-hover { @apply hover:-translate-y-1 hover:border-ink/25 hover:shadow-[0_18px_40px_-24px_rgb(0_0_0/0.35)]; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-medium transition-colors duration-200; }
+  .btn-primary { @apply btn bg-ink text-paper hover:bg-ink/85; }
+  .btn-ghost { @apply btn border border-ink/15 hover:border-ink hover:bg-ink/[0.03]; }
+  .chip { @apply inline-flex items-center gap-1.5 rounded-full border border-ink/10 bg-ink/[0.03] px-3 py-1 text-xs font-medium; }
+  .eyebrow { @apply font-mono text-[11px] uppercase tracking-[0.2em] text-mute; }
   .glass { @apply bg-ink/[0.04] backdrop-blur-xl border border-ink/10 rounded-xl; }
   .display { font-weight: 900; font-stretch: 118%; letter-spacing: -0.04em; line-height: 0.88; text-transform: uppercase; }
+  /* Texto solo con contorno (apellido del Hero, firma del footer) */
+  .text-outline { color: transparent; -webkit-text-stroke: 1.5px rgb(var(--ink) / 0.55); }
+  .kbd { @apply inline-grid place-items-center min-w-[1.6rem] h-6 px-1.5 rounded-md border border-ink/15 bg-ink/[0.04] font-mono text-[10px] text-ink/80; }
+}
+
+@layer utilities {
+  /* Rejilla técnica de fondo (intro y hero) */
+  .grid-bg {
+    background-image:
+      linear-gradient(rgb(var(--ink) / 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(var(--ink) / 0.05) 1px, transparent 1px);
+    background-size: 56px 56px;
+  }
+  /* Esquinas de visor de cámara: cuatro "L" dibujadas con gradientes */
+  .hud-corners {
+    --c: rgb(255 255 255 / 0.75); --l: 18px; --w: 1.5px;
+    background:
+      linear-gradient(var(--c), var(--c)) top left / var(--l) var(--w),
+      linear-gradient(var(--c), var(--c)) top left / var(--w) var(--l),
+      linear-gradient(var(--c), var(--c)) top right / var(--l) var(--w),
+      linear-gradient(var(--c), var(--c)) top right / var(--w) var(--l),
+      linear-gradient(var(--c), var(--c)) bottom left / var(--l) var(--w),
+      linear-gradient(var(--c), var(--c)) bottom left / var(--w) var(--l),
+      linear-gradient(var(--c), var(--c)) bottom right / var(--l) var(--w),
+      linear-gradient(var(--c), var(--c)) bottom right / var(--w) var(--l);
+    background-repeat: no-repeat;
+  }
 }
 
 /* Shimmer de los wireframes de Projects (con reduced-motion global se para solo) */
@@ -44,3 +72,36 @@ body::after {
   }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+/* Foco de luz que sigue al cursor dentro de las tarjetas .spot
+   (las coordenadas --mx/--my las escribe useSpotlight, un solo listener global). */
+.spot { position: relative; isolation: isolate; }
+.spot::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  opacity: 0; transition: opacity .35s;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgb(var(--accent) / 0.10), transparent 60%);
+}
+.spot:hover::before { opacity: 1; }
+
+
+/* Cambio de tema: el nuevo fondo se expande en círculo desde el botón pulsado. */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) { animation: theme-reveal .7s cubic-bezier(.16, 1, .3, 1); }
+@keyframes theme-reveal {
+  from { clip-path: circle(0 at var(--vt-x, 50%) var(--vt-y, 0)); }
+  to { clip-path: circle(150vmax at var(--vt-x, 50%) var(--vt-y, 0)); }
+}
+
+/* Carrusel de proyectos con haz de escaneo */
+.slide-wrap { -webkit-mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent); mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent); }
+.slide-beam {
+  position: absolute; top: -0.5rem; bottom: -0.5rem; left: 50%; width: 2px; transform: translateX(-1px); z-index: 30; pointer-events: none;
+  background: linear-gradient(to bottom, transparent, rgb(var(--accent) / 0.85) 25%, rgb(var(--accent) / 0.85) 75%, transparent);
+  box-shadow: 0 0 18px 3px rgb(var(--accent) / 0.4), 0 0 60px 10px rgb(var(--accent) / 0.15);
+}
+.slide-card .slide-code {
+  position: absolute; inset: 0; margin: 0; padding: 1.25rem 1.5rem; opacity: 0; pointer-events: none; user-select: none;
+  font-family: 'Geist Mono', ui-monospace, monospace; font-size: 9.5px; line-height: 1.6; white-space: pre-wrap; word-break: break-all;
+  color: rgb(var(--accent) / 0.9);
+}
+.slide-card.slide-lit .slide-media { box-shadow: 0 0 0 1.5px rgb(var(--accent) / 0.55), 0 8px 30px rgb(var(--accent) / 0.25); }
+.slide-manual .slide-beam, .slide-manual .slide-card .slide-code { display: none; }
