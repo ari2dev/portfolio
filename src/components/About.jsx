@@ -31,7 +31,7 @@ export default function About() {
               initial={calm ? false : { opacity: 0, y: 50, scale: 0.94 }}
               whileInView={{ opacity: 1, y: 0, scale: 1 }}
               viewport={{ once: true, amount: 0.2 }} transition={{ duration: 1.1, ease }}
-              className="relative aspect-[4/5] overflow-hidden rounded-[28px] bg-ink/5">
+              className="relative aspect-[4/5] overflow-hidden rounded-[28px] [clip-path:inset(0_round_28px)] bg-ink/5">
               <motion.img src={photo} alt={profile.name} loading="lazy" style={calm ? undefined : { y: imgY }}
                 className="absolute inset-0 w-full h-[116%] -top-[8%] object-cover object-top" />
               <figcaption className="absolute left-4 bottom-4 rounded-full bg-paper/85 backdrop-blur px-3 py-1.5 text-xs font-medium">

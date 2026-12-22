@@ -186,7 +186,7 @@ function Carousel({ projects, lang, label }) {
 
   return (
     <div ref={wrapRef} role="region" aria-label={label}
-      className={`slide-wrap relative select-none overflow-hidden -mx-6 px-6 ${manual ? 'slide-manual' : ''}`}>
+      className={`slide-wrap relative select-none overflow-hidden touch-pan-y -mx-6 px-6 ${manual ? 'slide-manual' : ''}`}>
       <div className="slide-beam" aria-hidden="true" />
       <div ref={trackRef} className="flex w-max gap-5 py-3 cursor-grab active:cursor-grabbing" style={{ touchAction: 'pan-y', willChange: 'transform' }}>
         {items.map((p, k) => (

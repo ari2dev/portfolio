@@ -30,7 +30,11 @@ export default function Section({ id, title, children }) {
                     ))}
                   </span>
                 ))}
-                <span aria-hidden="true" className="text-accent">.</span>
+                {/* El punto entra con las letras (antes aparecía solo, flotando) */}
+                <span aria-hidden="true" className="inline-block overflow-hidden align-bottom pb-[0.06em]">
+                  <motion.span className="inline-block text-accent"
+                    variants={{ hidden: { y: '110%' }, show: { y: 0, transition: { duration: 0.9, ease } } }}>.</motion.span>
+                </span>
               </motion.h2>
             </div>
           </div>

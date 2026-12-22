@@ -202,7 +202,7 @@ function Toolbox({ toolbox }) {
       <div role="tablist" aria-label={toolbox.title}
         className="flex gap-1 overflow-x-auto -mx-6 px-6 sm:mx-0 sm:px-0 pb-1 [scrollbar-width:none]">
         {toolbox.groups.map((g, i) => (
-          <button key={g.id} role="tab" aria-selected={i === active} onClick={() => setActive(i)}
+          <button key={g.id} role="tab" aria-selected={i === active} onClick={(e) => { setActive(i); e.currentTarget.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' }) }}
             className={`relative shrink-0 rounded-full px-4 py-2.5 text-sm font-medium transition-colors ${i === active ? 'text-paper' : 'text-mute hover:text-ink'}`}>
             {i === active && (
               <motion.span layoutId="toolbox-pill" transition={{ type: 'spring', stiffness: 380, damping: 32 }}
@@ -214,7 +214,8 @@ function Toolbox({ toolbox }) {
         ))}
       </div>
 
-      <div role="tabpanel" className="mt-6 min-h-[180px]">
+      {/* Alto fijo del mayor grupo: al cambiar de pestaña nada de debajo se mueve */}
+      <div role="tabpanel" className="mt-6 min-h-[340px] sm:min-h-[300px] lg:min-h-[200px]">
         <AnimatePresence mode="wait">
           <motion.ul key={group.id} initial="hidden" animate="show" exit="exit"
             variants={{ show: { transition: { staggerChildren: 0.05 } }, exit: { opacity: 0, transition: { duration: 0.15 } } }}
@@ -224,12 +225,15 @@ function Toolbox({ toolbox }) {
               return (
                 <motion.li key={item}
                   variants={{ hidden: { opacity: 0, y: 24, filter: 'blur(6px)' }, show: { opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 0.5, ease: [0.16, 1, 0.3, 1] } } }}
-                  className="spot group relative flex items-center gap-3 rounded-2xl border border-ink/10 bg-paper p-4 sm:p-5 transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1 hover:border-ink/30 hover:shadow-[0_18px_40px_-24px_rgb(0_0_0/0.35)]">
+                  className="group">
+                  {/* La entrada la anima Framer en el li; la elevación al pasar el ratón va aquí, sin pelearse */}
+                  <div className="spot relative flex h-full items-center gap-3 rounded-2xl border border-ink/10 bg-paper p-4 sm:p-5 transition-[transform,border-color,box-shadow] duration-300 group-hover:-translate-y-1 group-hover:border-ink/30 group-hover:shadow-[0_18px_40px_-24px_rgb(0_0_0/0.35)]">
                   <span className="grid place-items-center shrink-0 w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-ink text-paper transition-colors duration-300 group-hover:bg-accent group-hover:text-white">
                     {k ? <TechIcon name={k} size={20} /> : <span className="font-display text-lg">{item[0]}</span>}
                   </span>
                   <span className="min-w-0 text-sm sm:text-base font-medium leading-tight">{item}</span>
                   <span className="absolute top-3 right-4 font-mono text-[10px] text-mute/60">{String(i + 1).padStart(2, '0')}</span>
+                  </div>
                 </motion.li>
               )
             })}

@@ -25,8 +25,10 @@ export default function ProgressRail() {
       }).filter(Boolean))
     }
     measure()
-    window.addEventListener('resize', measure)
-    return () => window.removeEventListener('resize', measure)
+    // La página cambia de alto al cargar fuentes e imágenes: volver a medir.
+    const ro = new ResizeObserver(measure)
+    ro.observe(document.body)
+    return () => ro.disconnect()
   }, [])
 
   return (

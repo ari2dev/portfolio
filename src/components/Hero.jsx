@@ -72,7 +72,7 @@ export default function Hero() {
       <motion.div style={calm ? undefined : { y: avatarY }} className="absolute inset-x-0 bottom-0 flex justify-center">
         <motion.div {...enter(0.1, { y: 90, opacity: 0 })}
           className="w-[min(118vw,calc((100svh-210px)*0.93))] lg:w-[min(50vw,calc((100svh-64px)*0.93))]">
-          <AvatarStage active={!calm && !touch} touch={false} fade={false} alt={`${profile.name} — avatar`} className="w-full" />
+          <AvatarStage active={!calm && !touch} fade={false} alt={`${profile.name} — avatar`} className="w-full" />
         </motion.div>
       </motion.div>
 

@@ -76,7 +76,7 @@ body { @apply bg-paper text-ink font-sans antialiased; }
    (las coordenadas --mx/--my las escribe useSpotlight, un solo listener global). */
 .spot { position: relative; isolation: isolate; }
 .spot::before {
-  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit;
   opacity: 0; transition: opacity .35s;
   background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgb(var(--accent) / 0.10), transparent 60%);
 }

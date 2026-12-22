@@ -21,7 +21,9 @@ function Column({ title, items, offset }) {
             <motion.li key={j.title}
               initial={calm ? false : { opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: '-60px' }} transition={{ duration: 0.7, delay: (offset + i) * 0.08, ease }}
-              className="spot group card card-hover relative pl-20">
+              className="group">
+              {/* Entrada en el li (Framer); elevación al pasar el ratón en la tarjeta (CSS) */}
+              <div className="spot card card-hover relative h-full pl-20">
               <span className="absolute left-6 top-6 grid place-items-center w-10 h-10 rounded-xl bg-ink/[0.04] text-mute transition-colors duration-300 group-hover:bg-ink group-hover:text-paper">
                 {Icon && <Icon size={16} />}
               </span>
@@ -29,6 +31,7 @@ function Column({ title, items, offset }) {
               <h4 className="mt-1.5 font-display text-xl leading-snug">{j.title}</h4>
               <p className="text-sm text-mute">{j.place}</p>
               <p className="mt-3 text-sm text-ink/75 leading-relaxed">{j.desc}</p>
+              </div>
             </motion.li>
           )
         })}
