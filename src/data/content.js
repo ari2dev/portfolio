@@ -71,7 +71,7 @@ const toolboxItems = {
 }
 
 const en = {
-  meta: { lang: 'en', title: 'Ariadna Galván — Software Developer' },
+  meta: { lang: 'en', title: 'Ariadna Galván' },
   ui: {
     nav: { about: 'About', projects: 'Work', skills: 'Stack', journey: 'Journey', contact: 'Contact' },
     hireMe: 'Hire me',
@@ -233,7 +233,7 @@ const en = {
 }
 
 const es = {
-  meta: { lang: 'es', title: 'Ariadna Galván — Desarrolladora de software' },
+  meta: { lang: 'es', title: 'Ariadna Galván' },
   ui: {
     nav: { about: 'Sobre mí', projects: 'Proyectos', skills: 'Stack', journey: 'Trayectoria', contact: 'Contacto' },
     hireMe: 'Contrátame',
